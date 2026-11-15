@@ -90,11 +90,11 @@ Recorded after execution (2026-11-01). The plan above is kept as approved; this 
 | M2 | Backup job 3:37; recovery point 16:24:02Z | None |
 | M3 | Attempt 1 **FAIL** (Run Command replay, [RCA-001](rca/rca-001-run-command-replay.md)); attempt 2 **PASS**, RTO 10:23 | A second restore was needed; Lab 2 was rolled back to its original disk as planned |
 | M4 | Data **PASS**; RTO 26:27 vs 15:00 **FAIL** ([RCA-002](rca/rca-002-blob-rto-target.md)) | Target corrected to about 1 h based on documented PITR behavior |
-| M5 | Teardown complete except the vault and `rg-backup-lab` | Vault soft delete couldn't be turned off (`DppAlwaysOnSoftDeleteStateMandatory`); vault deletion deferred to the purge time **2026-11-15 21:45 UTC**. Snapshots survived instance deletion and were deleted explicitly. Azure Backup removed its own storage lock. |
+| M5 | Teardown complete (the vault and `rg-backup-lab` on 11-15-2026, after the purge) | Vault soft delete couldn't be turned off (`DppAlwaysOnSoftDeleteStateMandatory`); vault deletion deferred to the purge time **2026-11-15 21:45 UTC**. Snapshots survived instance deletion and were deleted explicitly. Azure Backup removed its own storage lock. |
 
 Monitoring of backup jobs (planned for M5) was not built; it's listed as an improvement in the README. Project 2 covers alerting.
 
-**Remaining actions after 2026-11-15 21:45 UTC:** delete policies `pol-disk-daily` and `pol-blob-operational`, vault `bv-backup-lab`, resource group `rg-backup-lab`; check the final cost; delete budget `budget-backup-dr-lab`.
+**Done 11-15-2026 (05:07 PM–05:08 PM EST), after the purge:** deleted policies `pol-disk-daily` and `pol-blob-operational`, vault `bv-backup-lab`, resource group `rg-backup-lab`, and budget `budget-backup-dr-lab` (November spend $0.16 recorded first). Evidence: `m5-03-final-teardown.txt`.
 
 ## Lab 8 Extension: VM Backup and Site Recovery (2026-11-07 to 2026-11-08)
 

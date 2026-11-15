@@ -4,9 +4,10 @@ Backup **and proven restore** for two workloads: an Azure VM's OS disk (Azure Di
 
 Built as a hands-on project while studying for **AZ-104: Microsoft Azure Administrator**. This is lab work in a personal subscription, not a production environment.
 
-> **Status:** Complete. Two vaults are waiting for soft delete to expire before they can be deleted:
-> - the Backup vault `bv-backup-lab`, purge **2026-11-15 21:45 UTC** (see [Teardown](#teardown));
-> - the Lab 8 Recovery Services vault `rsv-dr-backup` and one instant restore snapshot, purge about **2026-11-21 16:10 UTC** (see [Lab 8 teardown](#lab-8-teardown)).
+> **Status:** Complete. The Backup vault `bv-backup-lab`, its policies, `rg-backup-lab` and the budget were deleted on
+> 11-15-2026 after the soft-deleted disk backup purged ([m5-03](docs/evidence/m5-03-final-teardown.txt)). One item still
+> waits: the Lab 8 Recovery Services vault `rsv-dr-backup` and one instant restore snapshot, purge about
+> **2026-11-21 16:10 UTC** (see [Lab 8 teardown](#lab-8-teardown)).
 
 ## Results at a Glance
 
@@ -139,7 +140,7 @@ Every milestone has sanitized evidence in [`docs/evidence/`](docs/evidence/):
 | M2 Disk backup | `m2-01`, `m2-02` | Baseline hashes; backup job 3:37; recovery point taken after the baseline |
 | M3 Disk restore | `m3-01` to `m3-03` | Attempt 1 FAIL and its forensic diagnosis; attempt 2 PASS with hash match |
 | M4 Blob restore | `m4-01` to `m4-04` | Backup's changes to the account; PITR restore; hash match; RTO miss |
-| M5 Teardown | `m5-01`, `m5-02` | Inventory before deletion; every deletion and its verification |
+| M5 Teardown | `m5-01`, `m5-02`, `m5-03` | Inventory before deletion; every deletion and its verification; the final deletions after the purge |
 
 ### RTO breakdowns
 
@@ -192,7 +193,10 @@ Order matters. The backup lock blocks deleting the storage account, soft delete 
 3. Delete the snapshots explicitly (they survived the instance deletion) and the restored disks.
 4. Remove the vault identity's disk roles before deleting the vault, so nothing is left as an "Unknown" principal.
 5. Delete the empty snapshot and restore resource groups.
-6. **After 2026-11-15 21:45 UTC:** delete the policies, the vault, and `rg-backup-lab`; delete the budget after the final cost check.
+6. **After the purge (done 11-15-2026, 05:07 PM–05:08 PM EST):** with 0 active and 0 soft-deleted backup instances
+   confirmed first, I deleted the two policies, the vault, and the now-empty `rg-backup-lab`, then recorded the
+   budget's November spend ($0.16) and deleted the budget. Each deletion was confirmed by checking the resource was
+   gone, not by the exit code ([m5-03](docs/evidence/m5-03-final-teardown.txt)).
 
 The disk instance was soft-deleted for 14 days. The blob instance wasn't, because operational blob backup keeps no data in the vault. Full record: [m5-02](docs/evidence/m5-02-teardown.txt).
 

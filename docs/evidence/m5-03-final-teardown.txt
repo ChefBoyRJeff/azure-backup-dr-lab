@@ -1,0 +1,16 @@
+=== M5-03: final teardown, 11-15-2026 05:07 PM EST (soft-deleted disk instance was due to purge 11-15-2026 04:45 PM EST) ===
+--- Preflight ---
+  active backup instances: 0 (expect 0)
+  soft-deleted backup instances: 0 (expect 0)
+  vault soft delete: state=ON retention=14 days (left as is; never set to AlwaysOn)
+  backup policies: pol-blob-operational, pol-disk-daily
+  resources in rg-backup-lab: bv-backup-lab (Microsoft.DataProtection/BackupVaults)
+--- Delete ---
+  11-15-2026 05:07 PM EST  policy pol-disk-daily : az exit 0; still present = False
+  11-15-2026 05:07 PM EST  policy pol-blob-operational : az exit 0; still present = False
+  11-15-2026 05:08 PM EST  vault bv-backup-lab : az exit 0; still exists = False
+  resources left in rg-backup-lab: 0 (expect 0)
+  11-15-2026 05:08 PM EST  resource group rg-backup-lab : az exit 0; exists = false (expect false)
+  budget budget-backup-dr-lab : amount=5.0 Monthly; current spend this period=0.1573434 USD (November only; October is checked in Cost analysis)
+  11-15-2026 05:08 PM EST  budget budget-backup-dr-lab : az exit 0; deleted = True
+--- Done, 11-15-2026 05:08 PM EST ---
