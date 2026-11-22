@@ -4,10 +4,10 @@ Backup **and proven restore** for two workloads: an Azure VM's OS disk (Azure Di
 
 Built as a hands-on project while studying for **AZ-104: Microsoft Azure Administrator**. This is lab work in a personal subscription, not a production environment.
 
-> **Status:** Complete. The Backup vault `bv-backup-lab`, its policies, `rg-backup-lab` and the budget were deleted on
-> 11-15-2026 after the soft-deleted disk backup purged ([m5-03](docs/evidence/m5-03-final-teardown.txt)). One item still
-> waits: the Lab 8 Recovery Services vault `rsv-dr-backup` and one instant restore snapshot, purge about
-> **2026-11-21 16:10 UTC** (see [Lab 8 teardown](#lab-8-teardown)).
+> **Status:** Complete, and fully torn down. The Backup vault `bv-backup-lab`, its policies, `rg-backup-lab` and the
+> budget were deleted on 11-15-2026 ([m5-03](docs/evidence/m5-03-final-teardown.txt)). The last Lab 8 resources, the
+> Recovery Services vault `rsv-dr-backup`, `rg-dr-lab` and `AzureBackupRG_eastus_1`, were deleted on 11-22-2026 after the
+> soft-deleted backup item purged ([lab8-08](docs/evidence/lab8-08-final-teardown.txt)). No Recovery Services vaults remain.
 
 ## Results at a Glance
 
@@ -317,7 +317,10 @@ flowchart LR
 - **Run Command replay (RCA-001) was reproduced on purpose.** The restored disk re-ran the latest Run Command at first boot. Because the read-only command had been issued last, the replay was harmless.
 - **Replace existing keeps the original OS disk** as an Unattached disk. It keeps billing until you delete it.
 - **Soft delete is AlwaysON on a new Recovery Services vault** (secure by default). The vault can't be deleted until the soft-deleted item is purged, 14 days after protection stops.
-- **The instant restore snapshot outlived its 1-day retention.** Deleting its resource group failed with `ResourceDeletionFailed`, with no further detail. Microsoft documents that recovery points of a soft-deleted item aren't cleaned up on expiry, so the soft-delete hold is the likely cause. That is **inferred**, not confirmed by the error.
+- **The instant restore snapshot outlived its 1-day retention.** Deleting its resource group failed with `ResourceDeletionFailed`, with no further detail. Microsoft documents that recovery points of a soft-deleted item aren't cleaned up on expiry, so the soft-delete hold is the likely cause. That is **inferred**, not confirmed by the error. After the item purged, Azure Backup had removed the collection by
+  itself before I tried again on 11-22-2026 ([lab8-08](docs/evidence/lab8-08-final-teardown.txt)). That fits the hold
+  explanation (the snapshot went once the soft-deleted item was gone), but I never saw the delete succeed or fail, so it
+  stays inferred. My prediction that I'd have to delete it by hand was wrong.
 - **Disable replication left the Site Recovery extensions on the VM**; my prediction K3 was wrong. ASR also left a disk `ms-asr-<id>` in the source resource group; its purpose is unconfirmed, and it was deleted.
 - **The target VNet created by ASR didn't copy the private-subnet setting**: default outbound access was on.
 - **Windows `az` is a `.cmd` file.** An `&` in an `az rest` URL ends the command, so pass query parameters with `--uri-parameters` instead.
@@ -334,7 +337,7 @@ flowchart LR
 | Disks, replica disk, cache account | 30 GB Standard HDD, about a day each | ~$0.15 |
 | Site Recovery | $25/month per VM, but the first 31 days per instance are free | $0 |
 | Instant restore snapshot | Incremental, held until the purge date | Cents |
-| **Total** | | **Estimate under $1. Actual to be confirmed in Cost Management.** |
+| **Total** | | **Estimate under $1. Actual: $0.59** (Cost Management, 11-07 to 11-21-2026, the four Lab 8 resource groups) |
 
 ### Lab 8 teardown
 
@@ -344,10 +347,11 @@ Done 2026-11-08 ([lab8-06](docs/evidence/lab8-06-teardown.txt)):
 3. Deleted the VM, its disks (including `ms-asr-<id>`), public IP, VNet, NSG and SSH key resource.
 4. Removed the downloaded private key from the PC.
 
-Still to do, **after 2026-11-21 16:10 UTC**, when the soft-deleted backup item is purged:
-1. Confirm the item is gone.
-2. Check the restore point collection in `AzureBackupRG_eastus_1`. Delete it if Azure Backup hasn't, then delete that resource group.
-3. Delete `rsv-dr-backup` and `rg-dr-lab`.
+Finished 2026-11-22, after the soft-deleted backup item purged ([lab8-08](docs/evidence/lab8-08-final-teardown.txt)):
+1. Confirmed `rsv-dr-backup` had no backup items left.
+2. The restore point collection in `AzureBackupRG_eastus_1` was already gone; Azure Backup removed it after the purge.
+3. Deleted `AzureBackupRG_eastus_1`, `rsv-dr-backup` and `rg-dr-lab`, then checked by state, not exit codes: both groups
+   gone, 0 Recovery Services vaults in the subscription.
 
 **Lesson:** deleting a resource group doesn't override a hold on what's inside it. ARM tries to delete each resource and rolls the group back if one fails.
 

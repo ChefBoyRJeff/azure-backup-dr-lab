@@ -1,0 +1,30 @@
+--- Lab 8 final teardown (11-22-2026 11:21:25 AM EST) ---
+--- 0. predictions (recorded before any query) ---
+  P1: no backup items remain in rsv-dr-backup (vm-dr01 purged at about 11:10 AM EST on 11-21-2026).
+  P2: the restore point collection AzureBackup_vm-dr01_934655253595589255 still exists (Azure Backup doesn't clean it up on purge).
+  P3: with the soft-deleted item gone, the collection now deletes in the portal; this would confirm the soft-delete hold inferred on 11-08.
+  P4: rsv-dr-backup deletes once it has no items; then rg-dr-lab and AzureBackupRG_eastus_1 are deleted and 0 Recovery Services vaults remain.
+  P5: Lab 8 actual cost is under $1 (README estimate).
+
+--- 1. backup items in rsv-dr-backup ---
+  items: 0
+
+--- 2. restore point collection in AzureBackupRG_eastus_1 ---
+  group exists: true
+  collection: not found (Azure Backup removed it); P2 WRONG
+
+--- 3. delete AzureBackupRG_eastus_1, rsv-dr-backup, rg-dr-lab ---
+  delete AzureBackupRG_eastus_1 exit=0 (11-22-2026 11:21:49 AM EST)
+  delete rsv-dr-backup exit=0 (11-22-2026 11:22:51 AM EST)
+  delete rg-dr-lab exit=0 (11-22-2026 11:23:08 AM EST)
+
+--- 4. verify by state, not exit codes ---
+  rg-dr-lab exists:              false
+  AzureBackupRG_eastus_1 exists: false
+  Recovery Services vaults in the subscription: 0
+  resource groups matching AzureBackupRG* / rg-dr-lab* / Site-recovery*: 0
+
+--- 5. Lab 8 cost (Cost Management, portal) ---
+  PORTAL STEP: Cost Management > Cost analysis > Scope: your subscription > date range 11-07-2026 to 11-21-2026 >
+  Add filter > Resource group name > select rg-dr-lab, rg-dr-lab-asr, Site-recovery-vault-RG, AzureBackupRG_eastus_1 > read the total.
+  Lab 8 actual cost (Cost Management, 11-07 to 11-21-2026, 4 resource groups): $0.59  (recorded 11-22-2026 11:25:11 AM EST)
