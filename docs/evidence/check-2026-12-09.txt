@@ -1,0 +1,52 @@
+Read-only check, run with a scratch script (az CLI, signed in as me) before the docs rewrite. Nothing was changed.
+IDs and e-mail addresses are masked. The first run the same morning stopped at the disk check (az disk list needs -g on
+this CLI version); this is the rerun after switching that check to az resource list.
+Cost: the disk and blob lab's groups total 0.35 USD and Lab 8's four groups total 0.59 USD (the figure in the Lab 8 page).
+
+=== Backup and DR lab read-only check, 12-09-2026 11:41:24 AM EST ===
+repo 59293fb on main; subscription: AZ104_PracticeSubscription
+
+--- 1. Resource groups the project used ---
+  rg-backup-lab: gone
+  rg-backup-snapshots: gone
+  rg-backup-restore: gone
+  rg-dr-lab: gone
+  rg-dr-lab-asr: gone
+  Site-recovery-vault-RG: gone
+  AzureBackupRG_eastus_1: gone
+
+--- 2. Vaults, Site Recovery leftovers, snapshots (whole subscription) ---
+  Recovery Services vaults: 0
+  Backup vaults: 0
+  Snapshots: 0
+  Restore point collections: 0
+  Disks named ms-asr-* or in the project's groups: 0
+
+--- 3. Budgets ---
+  5 budgets: budget-az104-lab, budget-larkspur-edge-backup, budget-larkspur-edge-integration, budget-larkspur-ops, budget-larkspur-platform
+
+--- 4. Actual cost for the 7 groups, 10-01-2026 to today (Cost Management data lags about a day) ---
+  azurebackuprg_eastus_1 / Storage: 0.08 USD
+  rg-backup-lab / Storage: 0.00 USD
+  rg-backup-restore / Storage: 0.34 USD
+  rg-backup-snapshots / Storage: 0.01 USD
+  rg-dr-lab / Backup: 0.07 USD
+  rg-dr-lab / Bandwidth: 0.00 USD
+  rg-dr-lab / Storage: 0.09 USD
+  rg-dr-lab / Virtual Machines: 0.10 USD
+  rg-dr-lab / Virtual Network: 0.13 USD
+  rg-dr-lab-asr / Bandwidth: 0.00 USD
+  rg-dr-lab-asr / Storage: 0.07 USD
+  rg-dr-lab-asr / Virtual Machines: 0.00 USD
+  site-recovery-vault-rg / Bandwidth: 0.00 USD
+  site-recovery-vault-rg / Storage: 0.04 USD
+  subtotal rg-backup-lab: 0.00
+  subtotal rg-backup-snapshots: 0.01
+  subtotal rg-backup-restore: 0.34
+  subtotal rg-dr-lab: 0.40
+  subtotal rg-dr-lab-asr: 0.07
+  subtotal Site-recovery-vault-RG: 0.04
+  subtotal AzureBackupRG_eastus_1: 0.08
+  total for the 7 groups: 0.94 (VM runtime for the M2-M3 tests is billed in rg-hubspoke-vms, the networking project's group, and isn't included)
+
+DONE bdr-check
