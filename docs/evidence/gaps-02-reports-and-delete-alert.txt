@@ -1,0 +1,20 @@
+Excerpt from the AZ-104 gap session scripts (12-11/12-2026, rg-az104-gaps). Sections copied unchanged; subscription IDs, the synced user and other IDs masked.
+
+=== AZ-104 gap session teardown, 12-12-2026 10:21:35 AM EST ===
+--- 0a. Backup report data in law-monitoring-lab (vault diagnostic setting, resource-specific tables) (10:21:35 AM) ---
+  tables with data: 5
+    AddonAzureBackupStorage: 10 rows, newest 12/12/2026 13:58:25
+    AddonAzureBackupPolicy: 8 rows, newest 12/11/2026 15:32:21
+    AddonAzureBackupJobs: 3 rows, newest 12/12/2026 05:25:15
+    AddonAzureBackupProtectedInstance: 5 rows, newest 12/12/2026 13:58:25
+    CoreAzureBackup: 26 rows, newest 12/12/2026 13:58:25
+    job: Backup Completed, started 12/12/2026 03:26:56, 7098.6801449 s, 2493 MB
+    job: ConfigureBackup Completed, started 12/11/2026 15:32:50, 60.8524058 s, None MB
+    job: Backup Completed, started 12/11/2026 15:33:57, 1637.2844438 s, 3297 MB
+
+--- 1. Stop protection of vm-ops with delete data, then wait for the Delete Backup Data alert (10:21:53 AM) ---
+  stop protection + delete data: job DeleteBackupData Completed at 15:21:53 UTC
+  backup item vm-ops: protection state ProtectionStopped; soft-deleted True; purge at 12/12/2026 10:21:57
+  Azure Backup alerts since the delete: 1 (waited 1 min)
+    Delete Backup Data: fired 12/12/2026 15:22:11 UTC; Sev0; Log; target rsv-gaps; suppressed False
+  Claude checks the inbox for the e-mail routed by apr-gaps-backup-to-email.
