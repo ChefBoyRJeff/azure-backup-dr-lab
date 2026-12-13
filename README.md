@@ -67,6 +67,11 @@ I predicted that replication would fail from the private subnet, and it did. The
 
 The test failover brought the files back in West US, but I don't count it as a full pass. The VM's overnight auto-shutdown had paused replication. I started the drill before it caught up, so it most likely used a point about 19 hours old. A check on unchanged files can't tell an old point from a new one, and I skipped the marker file that would have. The test VM also landed in the default target VNet, which has internet access, so the drill wasn't isolated ([RCA-004](docs/rca/rca-004-test-failover-stale-and-not-isolated.md)).
 
+## Backup alerts and reports (AZ-104 gap session)
+A Recovery Services vault with resource-specific diagnostic tables in Log Analytics (the data Backup reports read) and an alert processing rule that sends Azure Backup's built-in alerts to an action group. An on-demand VM backup took 27 minutes. Stopping protection with "delete data" fired the Sev0 Delete Backup Data alert 18 seconds later, and the email arrived through the alert processing rule. The vault waits out its 14 days of soft delete before it can be deleted.
+
+Details: [docs/labs/backup-alerts-and-reports.md](docs/labs/backup-alerts-and-reports.md).
+
 ## Least privilege and code
 
 The Backup vault acts through its own managed identity, and it got four built-in roles, each at the narrowest scope:
@@ -93,8 +98,9 @@ Order matters with backups. Azure Backup puts a delete lock on a protected stora
 |---|---|
 | `infra/vault.bicep` | Backup vault with the disk and blob policies |
 | `infra/lab8/recovery-vault.bicep` | Lab 8 Recovery Services vault and Enhanced VM policy |
+| `infra/az104-gaps/backup.bicep` | AZ-104 gap session: vault, policy and the diagnostic setting for Backup reports |
 | `infra/budget.bicep`, `budget.example.bicepparam` | $5 budget on the lab's resource groups; the real parameter file with my email is gitignored |
-| `docs/labs/` | [Disk and blob backup](docs/labs/disk-and-blob-backup.md), [Lab 8](docs/labs/vm-backup-and-site-recovery.md) |
+| `docs/labs/` | [Disk and blob backup](docs/labs/disk-and-blob-backup.md), [Lab 8](docs/labs/vm-backup-and-site-recovery.md), [backup alerts and reports](docs/labs/backup-alerts-and-reports.md) |
 | `docs/rca/` | Four root cause reports |
 | `docs/runbooks/` | [Deploy and tear down](docs/runbooks/deploy-and-teardown.md) |
 | `docs/evidence/` | Sanitized command output for every milestone |

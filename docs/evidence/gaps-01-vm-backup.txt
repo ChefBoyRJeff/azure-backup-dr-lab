@@ -1,0 +1,20 @@
+Excerpt from the AZ-104 gap session scripts (12-11/12-2026, rg-az104-gaps). Sections copied unchanged; subscription IDs, the synced user and other IDs masked.
+
+=== AZ-104 gap session build, 12-11-2026 10:29:18 AM EST ===
+--- 3. Recovery Services vault, protect vm-ops, on-demand backup (10:31:07 AM) ---
+  deploy gaps-backup: Succeeded
+  enable protection: job ConfigureBackup Completed
+  on-demand backup: job Backup InProgress, started 12/11/2026 10:33:57 UTC; recovery point kept until 18-12-2026
+
+=== AZ-104 gap session tests, 12-11-2026 11:37:12 AM EST ===
+--- F. Azure Backup: job, recovery points, alerts, report data (11:46:18 AM) ---
+  on-demand backup job: Completed; started 12/11/2026 10:33:57; ended 12/11/2026 11:01:14; duration 0:27:17.284444
+    task Take Snapshot: Completed 0:08:10.396817
+    task Transfer data to vault: Completed 0:18:02.086137
+    task Validate Backup: Completed 0:00:30.633548
+  recovery point 12/11/2026 10:34:04 FileSystemConsistent; tiers InstantRP:Valid,HardenedRP:Valid
+  section failed: az rest --method get failed: { |   "value": []
+
+=== AZ-104 gap session tests, rerun of failed parts, 12-11-2026 12:56:03 PM EST ===
+--- F. Azure Backup alerts (01:00:40 PM) ---
+  Azure Backup alerts in the last day: 0 (none expected yet; the Delete Backup Data alert fires at teardown)
